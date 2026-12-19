@@ -80,7 +80,7 @@ function syncUi() {
   ui.masterLabel.textContent = on ? 'Night PDF is on' : 'Night PDF is off';
   ui.masterHint.textContent = on
     ? 'PDFs reopen in the tab you are in, on your paper color.'
-    : 'PDFs open in Chrome\u2019s own viewer, untouched.';
+    : 'PDFs open in Chrome\u2019s own viewer, and pages already open here show their original colors.';
   ui.autoGroup.classList.toggle('is-dimmed', !on);
 
   ui.bgColor.value = settings.bg;

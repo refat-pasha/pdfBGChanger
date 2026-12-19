@@ -107,13 +107,21 @@ function deviceScale() {
   return Math.min(window.devicePixelRatio || 1, OUTPUT_SCALE_CAP);
 }
 
+/**
+ * While the master switch is off, pages keep their authored colors — the
+ * recoloring must never survive a "disable", including tabs that are open.
+ */
+function effectiveMode() {
+  return settings.enabled ? settings.mode : 'off';
+}
+
 function renderSignature() {
   const { bgHex, fgHex } = resolveColors(settings);
   return [
     state.docToken,
     state.scale.toFixed(4),
     state.rotation,
-    settings.mode,
+    effectiveMode(),
     bgHex,
     fgHex,
     settings.gamma,
@@ -476,7 +484,7 @@ async function renderPage(rec) {
 
 function paintColors(canvas, context) {
   const { bg, fg, bgHex } = resolveColors(settings);
-  if (settings.mode === 'off') {
+  if (effectiveMode() === 'off') {
     canvas.style.background = '#ffffff';
     canvas.style.filter = 'none';
     return;
@@ -485,7 +493,7 @@ function paintColors(canvas, context) {
   canvas.style.filter = 'none';
   try {
     const image = context.getImageData(0, 0, canvas.width, canvas.height);
-    recolorPixels(image.data, { bg, fg, mode: settings.mode, gamma: settings.gamma });
+    recolorPixels(image.data, { bg, fg, mode: effectiveMode(), gamma: settings.gamma });
     context.putImageData(image, 0, 0);
   } catch (error) {
     // Very large pages can exhaust the pixel buffer: fall back to a GPU filter.
@@ -631,7 +639,10 @@ function syncSettingsUi() {
   for (const button of ui.themePanel.querySelectorAll('.segmented button')) {
     button.setAttribute('aria-checked', String(button.dataset.mode === settings.mode));
   }
-  ui.modeHint.textContent = MODE_HINTS[settings.mode] || MODE_HINTS.smart;
+  ui.themePanel.classList.toggle('is-off', !settings.enabled);
+  ui.modeHint.textContent = settings.enabled
+    ? MODE_HINTS[settings.mode] || MODE_HINTS.smart
+    : 'Night PDF is off — pages show their original colors.';
   ui.gamma.value = String(settings.gamma);
   ui.gammaValue.textContent = settings.gamma.toFixed(2);
 }
@@ -848,12 +859,21 @@ async function boot() {
   document.documentElement.style.setProperty('--paper', resolveColors(settings).bgHex);
 
   watchSettings((patch) => {
+    const wasEnabled = settings.enabled;
     settings = sanitize({ ...settings, ...patch });
     syncSettingsUi();
     if ('zoomMode' in patch || 'zoom' in patch) {
       state.zoomMode = settings.zoomMode;
       state.zoom = settings.zoom;
       layoutPages();
+    }
+    if ('enabled' in patch && settings.enabled !== wasEnabled) {
+      toast(
+        settings.enabled
+          ? 'Night PDF is on — recoloring the pages.'
+          : 'Night PDF is off — showing the original colors.',
+        4000
+      );
     }
     softRefresh();
   });

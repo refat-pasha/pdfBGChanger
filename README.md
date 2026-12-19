@@ -38,7 +38,8 @@ The top of the popup has a master switch:
 - **On** — PDFs are taken over and recolored.
 - **Off** — Night PDF steps aside completely: no auto-takeover, the open buttons are
   disabled and the right-click entries disappear, so PDFs open in Chrome's own viewer
-  untouched. Flip it back on whenever you want.
+  untouched. Pages already open in a Night PDF tab drop the recoloring and show their
+  original colors until you flip it back on.
 
 Below it, *Take over `.pdf` links automatically* controls only the automatic takeover;
 turn it off if you prefer opening PDFs here by hand.
