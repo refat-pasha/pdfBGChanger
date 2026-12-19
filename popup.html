@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Night PDF</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <span class="mark" aria-hidden="true"></span>
+      <div class="head-text">
+        <strong>Night PDF</strong>
+        <span id="tabLabel" class="sub">Checking this tab…</span>
+      </div>
+    </header>
+
+    <section class="master" id="master">
+      <div class="master-text">
+        <strong id="masterLabel">Night PDF is on</strong>
+        <span id="masterHint" class="sub">PDFs reopen in the tab you are in, on your paper color.</span>
+      </div>
+      <label class="toggle">
+        <input id="enabled" type="checkbox" checked />
+        <span></span>
+      </label>
+    </section>
+
+    <button id="openTabBtn" class="cta" type="button">Open this PDF in Night PDF</button>
+    <button id="openLocalBtn" class="cta ghost" type="button">Open a PDF from your computer</button>
+
+    <section class="group">
+      <div class="group-head">
+        <span class="group-label">Paper</span>
+        <span id="bgValue" class="readout">#0b0d10</span>
+      </div>
+      <div id="swatches" class="swatches"></div>
+      <label class="picker" title="Pick any paper color">
+        <input id="bgColor" type="color" value="#0b0d10" aria-label="Custom paper color" />
+        <span>Custom color</span>
+      </label>
+    </section>
+
+    <section class="group">
+      <div class="group-head">
+        <span class="group-label">Ink</span>
+        <span id="fgValue" class="readout">#ece7de</span>
+      </div>
+      <div class="row">
+        <label id="fgPicker" class="picker grow" title="Pick the text color">
+          <input id="fgColor" type="color" value="#ece7de" aria-label="Custom ink color" />
+          <span>Text color</span>
+        </label>
+        <label class="toggle" title="Derive the text color from the paper color">
+          <input id="fgAuto" type="checkbox" checked />
+          <span>Auto</span>
+        </label>
+      </div>
+    </section>
+
+    <section class="group">
+      <span class="group-label">Rendering</span>
+      <div class="segmented" role="radiogroup" aria-label="Rendering mode">
+        <button type="button" role="radio" data-mode="smart" aria-checked="true">Smart</button>
+        <button type="button" role="radio" data-mode="mono" aria-checked="false">Mono</button>
+        <button type="button" role="radio" data-mode="off" aria-checked="false">Original</button>
+      </div>
+      <p id="modeHint" class="tiny"></p>
+    </section>
+
+    <section class="group" id="autoGroup">
+      <label class="toggle wide">
+        <input id="autoOpen" type="checkbox" checked />
+        <span>Take over <b>.pdf</b> links automatically</span>
+      </label>
+      <p class="tiny">Off: open PDFs here with the button above, or right-click a link.</p>
+    </section>
+
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

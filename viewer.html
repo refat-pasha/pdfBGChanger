@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Night PDF</title>
+    <link rel="stylesheet" href="viewer.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="bar-side">
+        <button id="openBtn" class="btn icon" type="button" title="Open a PDF (Ctrl+O)" aria-label="Open a PDF">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2c.7 0 1.4.3 1.9.9l.8.9h6.1A2.5 2.5 0 0 1 20 9.3v7.2A2.5 2.5 0 0 1 17.5 19h-12A2.5 2.5 0 0 1 3 16.5z" />
+          </svg>
+        </button>
+        <span id="fileName" class="file-name">No PDF open</span>
+      </div>
+
+      <div class="bar-side center">
+        <button id="prevPage" class="btn icon" type="button" title="Previous page (K)" aria-label="Previous page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6" /></svg>
+        </button>
+        <input id="pageInput" class="page-input" type="text" inputmode="numeric" value="1" aria-label="Page number" />
+        <span class="divider">/</span>
+        <span id="pageTotal" class="page-total">0</span>
+        <button id="nextPage" class="btn icon" type="button" title="Next page (J)" aria-label="Next page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 10 6 6 6-6" /></svg>
+        </button>
+      </div>
+
+      <div class="bar-side end">
+        <div class="zoom">
+          <button id="zoomOut" class="btn icon" type="button" title="Zoom out (−)" aria-label="Zoom out">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+          </button>
+          <button id="zoomLabel" class="btn readout" type="button" title="Reset to 100% (0)">100%</button>
+          <button id="zoomIn" class="btn icon" type="button" title="Zoom in (+)" aria-label="Zoom in">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" /></svg>
+          </button>
+        </div>
+        <button id="fitBtn" class="btn icon" type="button" title="Fit to width (F)" aria-label="Fit to width">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16" /></svg>
+        </button>
+        <button id="rotateBtn" class="btn icon" type="button" title="Rotate 90° (R)" aria-label="Rotate">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-3.1 6.3M20 5v6h-6" /></svg>
+        </button>
+        <button id="themeBtn" class="btn icon accent" type="button" title="Paper &amp; ink colors (G)" aria-label="Colors" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18h1.4a2.4 2.4 0 0 0 0-4.8H12a1.8 1.8 0 0 1 0-3.6h3.4A5.6 5.6 0 0 0 21 7 4 4 0 0 0 17 3z" />
+            <circle cx="8.4" cy="9" r="1.1" /><circle cx="8.4" cy="14" r="1.1" /><circle cx="12.6" cy="7.4" r="1.1" />
+          </svg>
+        </button>
+        <a id="downloadBtn" class="btn icon" title="Download the PDF" aria-label="Download" download="document.pdf" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10m0 0 4-4m-4 4-4-4M5 18h14" /></svg>
+        </a>
+      </div>
+    </header>
+
+    <main id="scroller" class="scroller">
+      <div id="pages" class="pages" role="document" aria-live="polite"></div>
+
+      <section id="empty" class="empty">
+        <h1>Night PDF</h1>
+        <p>Any PDF, on the paper color you want.</p>
+        <button id="emptyOpen" class="cta" type="button">Open a PDF</button>
+        <p class="hint">or drop a file anywhere in this window</p>
+        <a id="originalLink" class="tiny-link" hidden>Open the original PDF in Chrome instead</a>
+      </section>
+    </main>
+
+    <div id="loader" class="loader" hidden><span></span></div>
+    <div id="toast" class="toast" hidden></div>
+
+    <aside id="themePanel" class="panel" hidden aria-label="Paper and ink colors">
+      <div class="panel-head">
+        <h2>Colors</h2>
+        <button id="panelClose" class="btn icon small" type="button" title="Close" aria-label="Close">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Paper</span>
+        <div id="swatches" class="swatches"></div>
+        <label class="picker">
+          <input id="bgColor" type="color" value="#0b0d10" aria-label="Custom paper color" />
+          <span id="bgValue" class="readout">#0b0d10</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Ink</span>
+        <label class="picker">
+          <input id="fgColor" type="color" value="#ece7de" aria-label="Custom ink color" />
+          <span id="fgValue" class="readout">#ece7de</span>
+        </label>
+        <label class="toggle">
+          <input id="fgAuto" type="checkbox" checked />
+          <span>Match ink to paper</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Rendering</span>
+        <div class="segmented" role="radiogroup" aria-label="Rendering mode">
+          <button type="button" role="radio" data-mode="smart" aria-checked="true">Smart</button>
+          <button type="button" role="radio" data-mode="mono" aria-checked="false">Mono</button>
+          <button type="button" role="radio" data-mode="off" aria-checked="false">Original</button>
+        </div>
+        <p id="modeHint" class="hint">Keeps colored headings and charts, recolors the paper.</p>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="gamma">Ink strength <span id="gammaValue" class="readout">1.0</span></label>
+        <input id="gamma" class="range" type="range" min="0.6" max="1.8" step="0.05" value="1" />
+      </div>
+    </aside>
+
+    <input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+
+    <script type="module" src="viewer.js"></script>
+  </body>
+</html>
