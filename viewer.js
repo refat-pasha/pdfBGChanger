@@ -882,6 +882,14 @@ async function boot() {
   const fileUrl = params.get('file');
   const handoffKey = params.get('idb');
 
+  if (fileUrl) {
+    // Tell the service worker which PDF this tab replaced, so the on/off switch
+    // can hand the tab back to Chrome's own viewer and take it over again.
+    chrome.runtime.sendMessage({ type: 'viewer-opened', originalUrl: fileUrl }, () => {
+      void chrome.runtime.lastError;
+    });
+  }
+
   if (handoffKey !== null) {
     try {
       const handed = await takeFile(Number(handoffKey));

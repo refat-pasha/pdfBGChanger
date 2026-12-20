@@ -80,7 +80,7 @@ function syncUi() {
   ui.masterLabel.textContent = on ? 'Night PDF is on' : 'Night PDF is off';
   ui.masterHint.textContent = on
     ? 'PDFs reopen in the tab you are in, on your paper color.'
-    : 'PDFs open in Chrome\u2019s own viewer, and pages already open here show their original colors.';
+    : 'PDFs open in Chrome\u2019s own viewer, and tabs Night PDF took over are handed straight back.';
   ui.autoGroup.classList.toggle('is-dimmed', !on);
 
   ui.bgColor.value = settings.bg;
@@ -101,31 +101,24 @@ function syncUi() {
 
 function renderTabState() {
   const url = currentTab?.url || '';
-  const on = settings.enabled;
-  ui.openLocalBtn.disabled = !on;
-  if (!on) {
-    ui.tabLabel.textContent = 'Turn Night PDF on to recolor PDFs.';
-    ui.openTabBtn.disabled = true;
-    return;
-  }
-  if (!url) {
-    ui.tabLabel.textContent = 'This tab cannot be opened';
-    ui.openTabBtn.disabled = true;
-    return;
-  }
+  // The buttons always work — opening Night PDF is something you do on purpose.
+  // While the switch is off, those pages just show their original colors.
+  let label = 'This tab cannot be opened';
+  let openDisabled = true;
   if (url.startsWith(VIEWER)) {
-    ui.tabLabel.textContent = 'Already open in Night PDF';
-    ui.openTabBtn.disabled = true;
-    return;
-  }
-  if (/^(https?|file):/i.test(url)) {
+    label = 'Already open in Night PDF';
+  } else if (/^(https?|file):/i.test(url)) {
     const name = fileNameFromUrl(url);
-    ui.tabLabel.textContent = name.length > 46 ? `${name.slice(0, 45)}…` : name;
-    ui.openTabBtn.disabled = false;
-    return;
+    label = name.length > 46 ? `${name.slice(0, 45)}…` : name;
+    openDisabled = false;
+  } else if (url) {
+    label = 'Open a PDF tab to use this button';
   }
-  ui.tabLabel.textContent = 'Open a PDF tab to use this button';
-  ui.openTabBtn.disabled = true;
+  if (!settings.enabled) {
+    label = 'Night PDF is off. PDFs open in Chrome' + String.fromCharCode(8217) + 's own viewer.';
+  }
+  ui.tabLabel.textContent = label;
+  ui.openTabBtn.disabled = openDisabled;
 }
 
 function render() {

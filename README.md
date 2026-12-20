@@ -35,21 +35,18 @@ Everything opens **in the tab you are already in** — no extra tabs.
 
 The top of the popup has a master switch:
 
-- **On** — PDFs are taken over and recolored.
-- **Off** — Night PDF steps aside completely: no auto-takeover, the open buttons are
-  disabled and the right-click entries disappear, so PDFs open in Chrome's own viewer
-  untouched. Pages already open in a Night PDF tab drop the recoloring and show their
-  original colors until you flip it back on.
+- **On** — PDFs are taken over and recolored, and tabs that were handed back while it
+  was off are taken over again.
+- **Off** — every tab Night PDF had taken over is handed straight back to Chrome's own
+  PDF viewer, and automatic takeover stops. A Night PDF tab that cannot be handed back
+  (a file you opened from disk, say) falls back to the PDF's original colors.
 
-Below it, *Take over `.pdf` links automatically* controls only the automatic takeover;
-turn it off if you prefer opening PDFs here by hand.
+The open buttons and the right-click entries work whatever the switch says — they open
+Night PDF on purpose. While the switch is off those pages show the PDF's original
+colors, and they recolor again the moment you switch it on.
 
-Pages open at **100%** — the exact size Chrome's own PDF viewer calls 100% (measured: a
-612-pt page renders 816 CSS px in both). The zoom you pick (including *Fit to width* /
-*Fit to page*) is remembered and used for the next document.
-
-Colors are live: change the paper color in the popup or in the viewer's palette panel and
-every open viewer tab updates immediately. Settings are stored in `chrome.storage.sync`.
+Below the switch, *Take over `.pdf` links automatically* controls only the automatic
+takeover; turn it off if you prefer opening PDFs here by hand.
 
 ## Colors and rendering modes
 
